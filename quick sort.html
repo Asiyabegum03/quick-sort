@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Quick Sort Visualization</title>
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #f4f6f8;
+}
+
+h1 { margin-top: 10px; }
+
+#array {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 250px;
+  margin-top: 20px;
+}
+
+.bar {
+  width: 30px;
+  margin: 2px;
+  background: gray;
+  color: white;
+  font-size: 12px;
+}
+
+.unsorted { background: #888; }
+.active { background: orange; }
+.pivot { background: red; }
+.sorted { background: green; }
+
+button, input {
+  padding: 8px;
+  margin: 5px;
+  font-size: 14px;
+}
+
+#log {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #333;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Quick Sort Visualization</h1>
+
+<input id="inputArray" placeholder="Enter numbers: 5,3,8,1,2">
+<button onclick="startSort()">Start</button>
+
+<div id="array"></div>
+<div id="log">Enter values and click Start</div>
+
+<script>
+let delay = 700;
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function drawArray(arr, colors=[]) {
+  const container = document.getElementById("array");
+  container.innerHTML = "";
+
+  arr.forEach((value, i) => {
+    const bar = document.createElement("div");
+    bar.classList.add("bar");
+    bar.classList.add(colors[i] || "unsorted");
+    bar.style.height = value * 5 + "px";
+    bar.textContent = value;
+    container.appendChild(bar);
+  });
+}
+
+function log(text) {
+  document.getElementById("log").textContent = text;
+}
+
+async function partition(arr, low, high, colors) {
+  let pivot = arr[high];
+  log("Pivot selected: " + pivot);
+
+  colors[high] = "pivot";
+  drawArray(arr, colors);
+  await sleep(delay);
+
+  let i = low - 1;
+
+  for (let j = low; j < high; j++) {
+    colors[j] = "active";
+    drawArray(arr, colors);
+    log("Comparing " + arr[j] + " with pivot");
+    await sleep(delay);
+
+    if (arr[j] < pivot) {
+      i++;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      log("Swapped " + arr[i] + " and " + arr[j]);
+      drawArray(arr, colors);
+      await sleep(delay);
+    }
+
+    colors[j] = "unsorted";
+  }
+
+  [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+  colors[high] = "unsorted";
+  colors[i + 1] = "sorted";
+
+  drawArray(arr, colors);
+  log("Pivot placed in correct position");
+  await sleep(delay);
+
+  return i + 1;
+}
+
+async function quickSort(arr, low, high, colors) {
+  if (low < high) {
+    let pi = await partition(arr, low, high, colors);
+
+    await quickSort(arr, low, pi - 1, colors);
+    await quickSort(arr, pi + 1, high, colors);
+  } else if (low === high) {
+    colors[low] = "sorted";
+    drawArray(arr, colors);
+    await sleep(delay);
+  }
+}
+
+async function startSort() {
+  let input = document.getElementById("inputArray").value;
+  let arr = input.split(",").map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+
+  if (arr.length === 0) return;
+
+  let colors = new Array(arr.length).fill("unsorted");
+
+  drawArray(arr, colors);
+  log("Starting Quick Sort...");
+  await sleep(delay);
+
+  await quickSort(arr, 0, arr.length - 1, colors);
+
+  colors.fill("sorted");
+  drawArray(arr, colors);
+  log("Array Sorted Successfully!");
+}
+</script>
+
+</body>
+</html>
